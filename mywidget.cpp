@@ -15,36 +15,38 @@ myWidget::myWidget(QWidget *parent) : QWidget(parent)
 
     process.setProgram("ping");
 
-    connect(&process, &QProcess::finished, [=] (int exitCode, QProcess::ExitStatus exitStatus)
-    {
+    connect(&process, SIGNAL(finished(int,QProcess::ExitStatus)), SLOT(slotFinishProces(int,QProcess::ExitStatus)));
 
-       // qDebug()<<currentIP<<"exitCode"<<exitCode<<"ExitStatus"<<exitStatus;
+//    connect(&process, &QProcess::finished, [=] (int exitCode, QProcess::ExitStatus exitStatus)
+//    {
 
-        if ((!exitCode)&&(exitStatus==QProcess::NormalExit)) // пингуется
-        {
+//       // qDebug()<<currentIP<<"exitCode"<<exitCode<<"ExitStatus"<<exitStatus;
 
-         //   qDebug()<<"!! "<<currentIP;
-            if (!lst.contains(currentIP))
-            {
-                lst.append(currentIP);
-                pmodel->setStringList(lst);
-               // pmodel->setData(pmodel->index(0),"5",Qt::UserRole+1);
+//        if ((!exitCode)&&(exitStatus==QProcess::NormalExit)) // пингуется
+//        {
 
-            }
+//         //   qDebug()<<"!! "<<currentIP;
+//            if (!lst.contains(currentIP))
+//            {
+//                lst.append(currentIP);
+//                pmodel->setStringList(lst);
+//               // pmodel->setData(pmodel->index(0),"5",Qt::UserRole+1);
 
-        }
-        else // не пингуется
-        {
-            if (lst.contains(currentIP))
-            {
-                lst.removeAll(currentIP);
-               // pmodel->setStringList(lst);
-            }
-        }
+//            }
 
-        emit sendToQml(currentIP);
+//        }
+//        else // не пингуется
+//        {
+//            if (lst.contains(currentIP))
+//            {
+//                lst.removeAll(currentIP);
+//               // pmodel->setStringList(lst);
+//            }
+//        }
 
-    });
+//        emit sendToQml(currentIP);
+
+//    });
 
 
     startTimer(200);
@@ -72,6 +74,37 @@ myWidget::myWidget(QWidget *parent) : QWidget(parent)
 
 }
 
+void myWidget::slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus)
+{
+
+   //  qDebug()<<currentIP<<"exitCode"<<exitCode<<"ExitStatus"<<exitStatus;
+
+    if ((!exitCode)&&(exitStatus==QProcess::NormalExit)) // пингуется
+    {
+
+        //   qDebug()<<"!! "<<currentIP;
+        if (!lst.contains(currentIP))
+        {
+            lst.append(currentIP);
+            pmodel->setStringList(lst);
+            // pmodel->setData(pmodel->index(0),"5",Qt::UserRole+1);
+
+        }
+
+    }
+    else // не пингуется
+    {
+        if (lst.contains(currentIP))
+        {
+            lst.removeAll(currentIP);
+            // pmodel->setStringList(lst);
+        }
+    }
+
+    emit sendToQml(currentIP);
+
+
+}
 
 void myWidget::timerEvent(QTimerEvent *event)
 {
@@ -85,7 +118,7 @@ void myWidget::timerEvent(QTimerEvent *event)
     {
         currentIP = "192.168.1."+QString::number(lastOctetIP==254?lastOctetIP=1:++lastOctetIP);
 
-        process.setArguments(QStringList()<<currentIP<<"-n"<<"1");
+        process.setArguments(QStringList()<<currentIP<<"-c"<<"1");
 
         process.start();
     }

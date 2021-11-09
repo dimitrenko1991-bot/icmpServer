@@ -25,7 +25,8 @@ private:
     void timerEvent(QTimerEvent *event);
     QStringList lst;
 
-signals:
+public slots:
+    void slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus);
 
 };
 
