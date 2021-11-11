@@ -11,22 +11,26 @@ class myWidget : public QWidget
     Q_OBJECT
 public:
     explicit myWidget(QWidget *parent = nullptr);
-    uchar lastOctetIP=0;
+    uchar lastOctetIP=1;
 
     QStringListModel* pmodel;
     QString currentIP="d";
+    QStringList lst;
+    Q_INVOKABLE bool contentis(QString ip);
 
 signals:
      void sendToQml(QString nameIP);
 
 private:
 
-    QProcess process;
+    QProcess processPing;
+    QProcess processARP;
     void timerEvent(QTimerEvent *event);
-    QStringList lst;
+
 
 public slots:
-    void slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus);
+    void slotFinishProcesPing(int exitCode, QProcess::ExitStatus exitStatus);
+    void slotFinishProcesARP(int exitCode, QProcess::ExitStatus exitStatus);
 
 };
 

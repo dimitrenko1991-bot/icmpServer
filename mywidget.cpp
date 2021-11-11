@@ -3,6 +3,7 @@
 
 #include "QVBoxLayout"
 #include "QDebug"
+#include "QSettings"
 
 
 
@@ -13,9 +14,13 @@ myWidget::myWidget(QWidget *parent) : QWidget(parent)
 
        pmodel->setStringList(lst);
 
-    process.setProgram("ping");
+    processPing.setProgram("ping");
+    processARP.setProgram("arp");
 
-    connect(&process, SIGNAL(finished(int,QProcess::ExitStatus)), SLOT(slotFinishProces(int,QProcess::ExitStatus)));
+    connect(&processPing, SIGNAL(finished(int,QProcess::ExitStatus)), SLOT(slotFinishProcesPing(int,QProcess::ExitStatus)));
+    connect(&processARP, SIGNAL(finished(int,QProcess::ExitStatus)), SLOT(slotFinishProcesARP(int,QProcess::ExitStatus)));
+
+
 
 //    connect(&process, &QProcess::finished, [=] (int exitCode, QProcess::ExitStatus exitStatus)
 //    {
@@ -63,8 +68,6 @@ myWidget::myWidget(QWidget *parent) : QWidget(parent)
            // label.setText(QString::number(hj++));
          if (lst.count()>30) lst.clear();
 
-         qDebug()<<"dsa";
-
             for (int i = 0; i < 10; ++i) {
                 lst << "Item" + QString::number(i);
             }
@@ -74,7 +77,58 @@ myWidget::myWidget(QWidget *parent) : QWidget(parent)
 
 }
 
-void myWidget::slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus)
+
+bool myWidget::contentis(QString ip)
+{
+    return lst.contains(ip.left(ip.indexOf("MAC")-1));
+}
+
+
+void myWidget::slotFinishProcesARP(int exitCode, QProcess::ExitStatus exitStatus)
+{
+
+    QString str;
+
+    if ((!exitCode)&&(exitStatus==QProcess::NormalExit))
+    {
+        str = processARP.readAll();
+
+        int pos =  str.indexOf("at ");
+
+        if (pos>=0)
+        {
+            str=str.mid(pos+3,17);
+        }
+
+    }
+
+
+    // поиск по базе
+
+    QSettings baza("MACvsID.ini",QSettings::IniFormat);
+
+    if (baza.contains(str.toUpper()))
+    {
+        str+=" "+baza.value(str.toUpper()).toString();
+    }
+    else
+    {
+        str+=" NoName";
+    }
+
+
+    if (pmodel->insertRow(pmodel->rowCount()))
+    {
+        QModelIndex index = pmodel->index(pmodel->rowCount()-1,0);
+      //  pmodel->setData(index, currentIP+" MAC:"+str.toUtf8()+"", Qt::DisplayRole);
+        QString strTemp = currentIP+" MAC:"+str+"";
+        pmodel->setData(index, strTemp.toLatin1(), Qt::DisplayRole);
+    }
+
+}
+
+
+void myWidget::slotFinishProcesPing(int exitCode, QProcess::ExitStatus exitStatus)
 {
 
    //  qDebug()<<currentIP<<"exitCode"<<exitCode<<"ExitStatus"<<exitStatus;
@@ -85,10 +139,25 @@ void myWidget::slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus)
         //   qDebug()<<"!! "<<currentIP;
         if (!lst.contains(currentIP))
         {
-            lst.append(currentIP);
-            pmodel->setStringList(lst);
-            // pmodel->setData(pmodel->index(0),"5",Qt::UserRole+1);
 
+            bool findIPinQML=false;
+
+            foreach (const QString &str, pmodel->stringList())
+            {
+                QString ip = str.left(str.indexOf("MAC")-1);
+                if (currentIP==ip)
+                {
+                    findIPinQML=true;
+                }
+            };
+
+            lst.append(currentIP);
+
+            if (!findIPinQML)
+            {
+                processARP.setArguments(QStringList()<<"-a"<<currentIP);
+                processARP.start();
+            }
         }
 
     }
@@ -96,7 +165,18 @@ void myWidget::slotFinishProces(int exitCode, QProcess::ExitStatus exitStatus)
     {
         if (lst.contains(currentIP))
         {
-            lst.removeAll(currentIP);
+             lst.removeAll(currentIP);
+//            for (int var = 0; var < pmodel->rowCount()-1; ++var)
+//            {
+//                QModelIndex index = pmodel->index(var,0);
+//                qDebug()<<pmodel->data(index);
+//                if (pmodel->data(index)==currentIP)
+//                {
+//                    pmodel->setData(index, 0 , Qt::UserRole);
+//                    //pmodel->buddy()
+//                }
+//            }
+          //  lst.removeAll(currentIP);
             // pmodel->setStringList(lst);
         }
     }
@@ -110,17 +190,17 @@ void myWidget::timerEvent(QTimerEvent *event)
 {
     Q_UNUSED(event)
 
-    if (process.state()==QProcess::Running)
+    if (processPing.state()==QProcess::Running)
     {
-        process.kill();
+        processPing.kill();
     }
     else
     {
         currentIP = "192.168.1."+QString::number(lastOctetIP==254?lastOctetIP=1:++lastOctetIP);
 
-        process.setArguments(QStringList()<<currentIP<<"-c"<<"1");
+        processPing.setArguments(QStringList()<<currentIP<<"-c"<<"1");
 
-        process.start();
+        processPing.start();
     }
 
 }

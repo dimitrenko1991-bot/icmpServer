@@ -49,6 +49,7 @@ int main(int argc, char *argv[])
      context->setContextProperty("myModel", WidgetSample->pmodel);
      context->setContextProperty("myModelData", WidgetSample->currentIP);
      context->setContextProperty("myWidget", WidgetSample);
+     context->setContextProperty("myLIST", WidgetSample->lst);
 
     engine.load(url);
     return app.exec();

@@ -1,5 +1,8 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
+import QtQuick.Controls.Styles 1.4
+import QtCharts 2.3
+import QtQuick.Window 2.0
 
 
 
@@ -29,18 +32,49 @@ import QtQuick.Controls 2.12
 
 //}
 
+
+
 ApplicationWindow {
+
+
     width: 640
-    height: 480
+    height: 1080
     visible: true
     title: myText
   //  visibility: "FullScreen"
+    flags: Qt.FramelessWindowHint
+
+    x: Screen.width-650
+    y: 30
+
+    property var starttime
+
+    QtObject {
+      //  property var locale: Qt.locale()
+        property date currentTime: new Date()
+       // property string timeString
+
+
+        Component.onCompleted:
+        {
+          //  timeString = currentTime.toLocaleTimeString(locale, Locale.ShortFormat);
+          //  print(Date.fromLocaleTimeString(locale, timeString, Locale.ShortFormat));
+
+            var hh =parseInt(Qt.formatTime(currentTime, "hh"))*60  // часы
+            starttime =parseInt(Qt.formatTime(currentTime, "mm"))+hh  // часы
+
+        }
+    }
+
+
+
 
     ScrollView {
         id: scrl
         anchors.fill: parent
+        ScrollBar.vertical.policy: ScrollBar.AlwaysOn
 
-
+        property int countTimer: 0
 
         ListView
         {
@@ -49,10 +83,188 @@ ApplicationWindow {
             model: myModel
             delegate: ItemDelegate
             {
-                   Text {anchors.centerIn: parent; color: "white"; text: model.display; font.pointSize: 18}
-                   //text: model.display
-                   width: listView.width
-                   onClicked: console.log("clicked:", model.display)
+                id: mydelegate
+                width: listView.width-20
+                onClicked: console.log("clicked:", model.display)
+                height: 80
+
+//                Text
+//                {
+//                    anchors.fill: parent;
+//                    color: "white";
+
+//                    text: model.display;
+//                    font.pointSize: 18
+
+                    ChartView
+                    {
+                        id: charts
+                        title: model.display;
+                        anchors.fill: parent
+                        legend.visible:  false
+                        antialiasing:  true
+                        opacity: 1
+                       // backgroundColor: "dark"
+                        theme:ChartView.ChartThemeBlueCerulean
+                        margins.left: 5
+                        margins.bottom: 5
+                        margins.right: 5
+                        margins.top:  5
+
+                   //     animationOptions: ChartView.ChartThemeBlueNcs
+
+                        titleColor: "white"
+
+                        property int first: 0
+
+                        ValueAxis
+                        {
+                            id: axisX
+                            min: 450 //8:00
+                            max: 1040 //17:00
+                            visible: false
+                        }
+                        ValueAxis
+                        {
+                            id: axisY
+                            min: -1
+                            max: 20
+                            visible: false
+                        }
+
+
+                        LineSeries
+                        {
+                            id: seriesGreen
+                            axisX:axisX
+                            axisY:axisY
+                            color: "greenyellow"
+                            width: 5
+
+
+//                            borderWidth: 1
+//                            markerSize: 1
+//                            borderColor: "green"
+
+
+                        }
+                        LineSeries
+                        {
+                            id: seriesRed
+                            axisX:axisX
+                            axisY:axisY
+                            color: "firebrick"
+                            width: 5
+//                            borderColor: "red"
+//                            borderWidth: 1
+//                            markerSize: 1
+                        }
+                        LineSeries
+                        {
+                            id: seriesAzure
+                            axisX:axisX
+                            axisY:axisY
+                            color: "grey"
+                            width: 5
+
+                        }
+
+
+                        ScatterSeries
+                        {
+                            id: seriesDark
+                            axisX:axisX
+                            axisY:axisY
+                            color: "purple"
+                            borderColor: "purple"
+                            borderWidth: 2
+                            markerSize: 2
+                        }
+
+
+                            Timer
+                            {
+                                id: refreshTimer
+                                interval: 60*1000
+
+                                running: true
+                                repeat: true
+
+                                onTriggered:
+                                {
+                                    if (charts.first==0)
+                                    {
+                                        for (var i=400; i<=480; i++)
+                                        {
+                                             seriesDark.append(i,2)
+                                        }
+
+                                        for (var i=720; i<=760; i++)
+                                        {
+                                             seriesDark.append(i,2)
+                                        }
+
+                                        for (var i=1000; i<=1040; i++)
+                                        {
+                                             seriesDark.append(i,2)
+                                        }
+
+                                        seriesDark.append(540,2)
+                                        seriesDark.append(600,2)
+                                        seriesDark.append(660,2)
+
+                                        seriesDark.append(780,2)
+                                        seriesDark.append(840,2)
+                                        seriesDark.append(900,2)
+                                        seriesDark.append(960,2)
+
+
+
+                                        var today = new Date();
+                                        today.setUTCHours(today.getUTCHours());
+
+                                        var hh =parseInt(Qt.formatTime(today, "hh"))*60  // часы
+                                        var mm =parseInt(Qt.formatTime(today, "mm"))+hh  // часы
+
+
+                                        //console.log("clicked:")
+
+                                        for (var i=450; i<mm; i++)
+                                        {
+                                             seriesAzure.append(i,1)
+                                        }
+
+                                        charts.first=1
+                                    }
+
+                                    var today = new Date();
+                                    today.setUTCHours(today.getUTCHours());
+
+                                    var hh =parseInt(Qt.formatTime(today, "hh"))*60  // часы
+                                    var mm =parseInt(Qt.formatTime(today, "mm"))+hh  // часы
+
+
+                                   // console.log("clicked:", mm)
+
+
+                                  //  scrl.countTimer=scrl.countTimer+1
+
+                                    if (appCore.contentis(model.display))
+                                    {
+                                        seriesGreen.append(mm,1)
+                                        seriesRed.append(mm,-100)
+                                    }
+                                    else
+                                    {
+                                        seriesGreen.append(mm,-100)
+                                        seriesRed.append(mm,1)
+                                    }
+                                }
+                            }
+
+                    }
+              //  }
+          // }
             }
 
         }
@@ -69,6 +281,9 @@ ApplicationWindow {
          * */
         onSendToQml: {
             title ="ping "+nameIP // Устанавливаем счётчик в текстовый лейбл
+
+          //  series.append(2,5);
+         //   series.append(20,50);
         }
     }
 
