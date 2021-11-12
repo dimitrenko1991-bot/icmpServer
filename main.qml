@@ -61,7 +61,7 @@ ApplicationWindow {
           //  print(Date.fromLocaleTimeString(locale, timeString, Locale.ShortFormat));
 
             var hh =parseInt(Qt.formatTime(currentTime, "hh"))*60  // часы
-            starttime =parseInt(Qt.formatTime(currentTime, "mm"))+hh  // часы
+            starttime =parseInt(Qt.formatTime(currentTime, "mm"))+hh+2  // часы
 
         }
     }
@@ -229,7 +229,7 @@ ApplicationWindow {
 
                                         //console.log("clicked:")
 
-                                        for (var i=450; i<starttime; i++)
+                                        for (var i=450; i<=starttime; i++)
                                         {
                                              seriesAzure.append(i,1)
                                         }
@@ -237,7 +237,7 @@ ApplicationWindow {
                                         charts.first=1
 
 
-                                        for (var i=starttime; i<mm; i++)
+                                        for (var i=starttime+1; i<mm; i++)
                                         {
                                              seriesRed.append(i,1)
                                         }
