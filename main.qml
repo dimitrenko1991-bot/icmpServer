@@ -185,7 +185,7 @@ ApplicationWindow {
                             Timer
                             {
                                 id: refreshTimer
-                                interval: /*60*/1000
+                                interval: 60*1000
 
                                 running: true
                                 repeat: true
