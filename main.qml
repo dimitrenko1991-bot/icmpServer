@@ -86,7 +86,7 @@ ApplicationWindow {
                 id: mydelegate
                 width: listView.width-20
                 onClicked: console.log("clicked:", model.display)
-                height: 80
+                height: 60
 
 //                Text
 //                {
@@ -107,7 +107,7 @@ ApplicationWindow {
                        // backgroundColor: "dark"
                         theme:ChartView.ChartThemeBlueCerulean
                         margins.left: 5
-                        margins.bottom: 5
+                        margins.bottom: 10
                         margins.right: 5
                         margins.top:  5
 
@@ -196,27 +196,27 @@ ApplicationWindow {
                                     {
                                         for (var i=400; i<=480; i++)
                                         {
-                                             seriesDark.append(i,2)
+                                             seriesDark.append(i,5)
                                         }
 
                                         for (var i=720; i<=760; i++)
                                         {
-                                             seriesDark.append(i,2)
+                                             seriesDark.append(i,5)
                                         }
 
                                         for (var i=1000; i<=1040; i++)
                                         {
-                                             seriesDark.append(i,2)
+                                             seriesDark.append(i,5)
                                         }
 
-                                        seriesDark.append(540,2)
-                                        seriesDark.append(600,2)
-                                        seriesDark.append(660,2)
+                                        seriesDark.append(540,5)
+                                        seriesDark.append(600,5)
+                                        seriesDark.append(660,5)
 
-                                        seriesDark.append(780,2)
-                                        seriesDark.append(840,2)
-                                        seriesDark.append(900,2)
-                                        seriesDark.append(960,2)
+                                        seriesDark.append(780,5)
+                                        seriesDark.append(840,5)
+                                        seriesDark.append(900,5)
+                                        seriesDark.append(960,5)
 
 
 
@@ -229,12 +229,18 @@ ApplicationWindow {
 
                                         //console.log("clicked:")
 
-                                        for (var i=450; i<mm; i++)
+                                        for (var i=450; i<starttime; i++)
                                         {
                                              seriesAzure.append(i,1)
                                         }
 
                                         charts.first=1
+
+
+                                        for (var i=starttime; i<mm; i++)
+                                        {
+                                             seriesRed.append(i,1)
+                                        }
                                     }
 
                                     var today = new Date();
