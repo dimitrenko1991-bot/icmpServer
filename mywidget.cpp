@@ -116,6 +116,7 @@ void myWidget::slotFinishProcesARP(int exitCode, QProcess::ExitStatus exitStatus
         str+=" NoName";
     }
 
+    if (currentIP=="192.168.1.150") str = trUtf8("SERVER Git"); // заглушка для своего IP
 
     if (pmodel->insertRow(pmodel->rowCount()))
     {
