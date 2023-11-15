@@ -66,13 +66,11 @@ ApplicationWindow {
         }
     }
 
-
-
-
     ScrollView {
         id: scrl
         anchors.fill: parent
         ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+        anchors.topMargin: 15
 
         property int countTimer: 0
 
@@ -81,6 +79,10 @@ ApplicationWindow {
             id: listView
             width: parent.width
             model: myModel
+
+            anchors.fill: parent
+            anchors.topMargin: -10
+
             delegate: ItemDelegate
             {
                 id: mydelegate
@@ -277,6 +279,32 @@ ApplicationWindow {
 
     }
 
+    Item
+    {
+        id: formTitle
+        anchors.top: parent.top
+       // anchors.right: parent.right
+        anchors.rightMargin: 5
+
+        width: 100
+        height: 8
+
+        Text
+        {
+            id: textTitle
+            anchors.fill: parent
+            text: ""
+            color: "white"
+        }
+
+//        Rectangle
+//        {
+//        anchors.fill: parent
+//        color: "red"
+//        }
+
+    }
+
 
     Connections
     {
@@ -286,8 +314,19 @@ ApplicationWindow {
          * Разница в том, что добавляем в начале on и далее пишем
          * с заглавной буквы
          * */
-        onSendToQml: {
-            title ="ping "+nameIP // Устанавливаем счётчик в текстовый лейбл
+        onSendToQml:
+        {
+
+            title = lastOct?"192.168.1."+lastOct:"" // Устанавливаем счётчик в текстовый лейбл
+
+            textTitle.anchors.leftMargin = lastOct*((scrl.width-100)/255)
+
+            textTitle.text = title
+
+            if (lastOct>128)
+                textTitle.opacity = (255 - lastOct)/128
+            else
+                textTitle.opacity = (lastOct)/128
 
           //  series.append(2,5);
          //   series.append(20,50);

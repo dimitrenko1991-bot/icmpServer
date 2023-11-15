@@ -19,13 +19,14 @@ public:
     Q_INVOKABLE bool contentis(QString ip);
 
 signals:
-     void sendToQml(QString nameIP);
+     void sendToQml(int lastOct);
 
 private:
 
     QProcess processPing;
     QProcess processARP;
     void timerEvent(QTimerEvent *event);
+    void nextPing();
 
 
 public slots:
