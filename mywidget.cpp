@@ -53,7 +53,6 @@ bool myWidget::contentis(QString ip)
 
 void myWidget::slotFinishProcesARP(int exitCode, QProcess::ExitStatus exitStatus)
 {
-
     QString str;
 
     if ((!exitCode)&&(exitStatus==QProcess::NormalExit))
@@ -175,7 +174,9 @@ void myWidget::nextPing()
     {
         currentIP = "192.168.1."+QString::number(lastOctetIP);
 
-        processPing.setArguments(QStringList()<<currentIP<<"-c"<<"1"<<"-W"<<"0,03");
+        processPing.setArguments(QStringList()<<currentIP<<"-c"<<"1"
+                                 <<"-W"<<"0.03"  // for release 0,03 for debug 0.03
+                                 );
 
         processPing.start();
 
